@@ -40,3 +40,63 @@ class Crescimento:
         if r >= 1:
             return math.inf
         return perda_inicial / (1 - r)
+
+
+class Esquema(ABC):
+    TAXA_DOSE = 0.1
+
+    def __init__(self, d: float, n: int, lq: ModeloLQ, crescimento: Crescimento):
+        self.d = d
+        self.n = n
+        self.lq = lq
+        self.crescimento = crescimento
+
+    @abstractmethod
+    def duracao_dias(self) -> float:
+        ...
+
+    def dose_total(self) -> float:
+        return self.n * self.d
+
+    def tempo_feixe_s(self) -> float:
+        return self.d / self.TAXA_DOSE
+
+    def dose_perdida(self) -> float:
+        return self.crescimento.dose_perdida(self.duracao_dias())
+
+    def bed_efetiva(self) -> float:
+        perda_em_bed = self.dose_perdida() * (1 + 2 / self.lq.alfa_beta)
+        return self.lq.bed(self.d, self.n) - perda_em_bed
+
+    def efeito_efetivo(self) -> float:
+        return self.lq.alfa * self.bed_efetiva()
+
+
+class Convencional(Esquema):
+    TAXA_DOSE = 0.1
+
+    def duracao_dias(self) -> float:
+        semanas_completas = (self.n - 1) // 5
+        dias_na_ultima = (self.n - 1) % 5
+        return 7 * semanas_completas + dias_na_ultima
+
+
+class Flash(Esquema):
+    TAXA_DOSE = 100.0
+
+    def __init__(self, d, n, lq, crescimento, fmf: float = 1.0):
+        super().__init__(d, n, lq, crescimento)
+        self.fmf = fmf
+
+    def duracao_dias(self) -> float:
+        return self.n - 1
+
+    @staticmethod
+    def dose_equivalente(bed_alvo: float, n: int, alfa_beta: float) -> float:
+        return alfa_beta / 2 * (-1 + math.sqrt(1 + 4 * bed_alvo / (n * alfa_beta)))
+
+    @staticmethod
+    def fmf_minimo(bed_sadio_conv: float, n: int, d: float,
+                   alfa_beta_sadio: float = 3.0) -> float:
+        d_estrela = Flash.dose_equivalente(bed_sadio_conv, n, alfa_beta_sadio)
+        return d / d_estrela
