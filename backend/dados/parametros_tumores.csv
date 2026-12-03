@@ -1,0 +1,4 @@
+tipo_tumor,alfa,alfa_beta,tk_dias,d_prolif,densidade_celulas,fonte
+cabeca_pescoco,0.3,10,28,0.6,1e7,Withers Taylor e Maciejewski 1988
+pulmao,0.3,10,21,0.45,1e7,Cancers 2022 (tk estimado pelos alunos)
+bexiga,0.3,10,38,0.36,1e7,Maciejewski e Majewski 1991
