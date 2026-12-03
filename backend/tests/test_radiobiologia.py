@@ -47,3 +47,48 @@ def test_serie_geometrica_da_18_6_gy_extras():
 def test_serie_diverge_se_tumor_cresce_rapido_demais():
     rapido = ParametrosTumor(0.3, 10, 21, 1.47, 1e7, "pulmao com quimio")
     assert Crescimento(rapido).dose_extra_necessaria(46) == float("inf")
+
+
+from flash.radiobiologia import Convencional, Flash
+
+
+def esquemas():
+    lq = ModeloLQ(CABECA.alfa, CABECA.alfa_beta)
+    cresc = Crescimento(CABECA)
+    return Convencional(2, 35, lq, cresc), Flash(8, 5, lq, cresc, fmf=1.25)
+
+
+def test_convencional_35_sessoes_termina_no_dia_46():
+    conv, _ = esquemas()
+    assert conv.duracao_dias() == 46
+
+
+def test_convencional_30_sessoes_termina_no_dia_39():
+    conv, _ = esquemas()
+    conv.n = 30
+    assert conv.duracao_dias() == 39
+
+
+def test_flash_5_sessoes_termina_no_dia_4_e_nao_perde_dose():
+    _, flash = esquemas()
+    assert flash.duracao_dias() == 4
+    assert flash.dose_perdida() == 0
+
+
+def test_convencional_perde_bed_pelo_crescimento():
+    conv, _ = esquemas()
+    assert abs(conv.bed_efetiva() - (84 - 10.8 * 1.2)) < 1e-9
+
+
+def test_dose_equivalente_flash_e_8_gy():
+    assert abs(Flash.dose_equivalente(72, 5, 10) - 8.0) < 1e-9
+
+
+def test_fmf_minimo_do_cenario_base_e_1_25():
+    assert abs(Flash.fmf_minimo(100.8, 5, 8.0) - 1.25) < 0.01
+
+
+def test_flash_e_muito_mais_rapido():
+    conv, flash = esquemas()
+    assert conv.tempo_feixe_s() == 20
+    assert flash.tempo_feixe_s() == 0.08
