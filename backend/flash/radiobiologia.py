@@ -22,3 +22,21 @@ class ModeloLQ:
 
     def eqd2(self, d: float, n: int) -> float:
         return self.bed(d, n) / (1 + 2 / self.alfa_beta)
+
+
+class Crescimento:
+    def __init__(self, p: ParametrosTumor):
+        self.p = p
+
+    def dose_perdida(self, duracao_dias: float) -> float:
+        return self.p.d_prolif * max(0.0, duracao_dias - self.p.tk_dias)
+
+    def razao_serie(self) -> float:
+        return 0.7 * self.p.d_prolif
+
+    def dose_extra_necessaria(self, duracao_dias: float) -> float:
+        perda_inicial = self.dose_perdida(duracao_dias)
+        r = self.razao_serie()
+        if r >= 1:
+            return math.inf
+        return perda_inicial / (1 - r)
