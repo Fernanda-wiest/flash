@@ -33,3 +33,35 @@ def test_riemann_erra_menos_de_1_porcento():
 
 def test_elipsoide_com_3_diametros_iguais_e_esfera():
     assert abs(GeometriaTumor.volume_elipsoide(10, 10, 10) - VOLUME_ESFERA) < 1e-9
+
+
+def contorno_circulo(cx, cy, r, n=2000):
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    return np.column_stack([cx + r * np.cos(t), cy + r * np.sin(t)])
+
+
+def test_centroide_quadrado():
+    quadrado = [(0, 0), (2, 0), (2, 2), (0, 2)]
+    cx, cy = GeometriaTumor.centroide_fatia(quadrado)
+    assert abs(cx - 1) < 1e-9 and abs(cy - 1) < 1e-9
+
+
+def test_centroide_sentido_horario():
+    quadrado_horario = [(0, 0), (0, 2), (2, 2), (2, 0)]
+    cx, cy = GeometriaTumor.centroide_fatia(quadrado_horario)
+    assert abs(cx - 1) < 1e-9 and abs(cy - 1) < 1e-9
+
+
+def test_centroide_esfera():
+    z = np.linspace(-4.5, 4.5, 10)
+    contornos = [contorno_circulo(3, 4, np.sqrt(25 - zk**2)) for zk in z]
+    centro = GeometriaTumor.centroide(contornos, z + 10)
+    assert np.allclose(centro, [3, 4, 10], atol=1e-6)
+
+
+def test_profundidade_corpo_de_agua():
+    hu = np.full((100, 100, 100), -1000.0)
+    hu[:, 20:, :] = 0.0
+    p = GeometriaTumor.profundidade(centro=(5, 7, 5), direcao=(0, 1, 0),
+                                    hu=hu, espacamento=(0.1, 0.1, 0.1))
+    assert abs(p - 5.0) < 0.1
