@@ -1,0 +1,14 @@
+regiao,tipo,efeito,esquema,origem_do_dado,fonte
+cabeca_pescoco,agudo,feridas na boca (mucosite),convencional,humano,QUANTEC 2010
+cabeca_pescoco,agudo,vermelhidão e descamação da pele (radiodermatite),convencional,humano,QUANTEC 2010
+cabeca_pescoco,tardio,boca seca (xerostomia),convencional,humano,QUANTEC 2010
+cabeca_pescoco,tardio,endurecimento do pescoço (fibrose),convencional,humano,QUANTEC 2010
+cabeca_pescoco,agudo,reação de pele mais leve e mais curta,flash,humano,Bourhis et al. 2019
+cabeca_pescoco,tardio,menos fibrose da pele,flash,animal,Vozenin et al. 2019
+torax,agudo,dor ao engolir (esofagite),convencional,humano,QUANTEC 2010
+torax,tardio,inflamação do pulmão (pneumonite) e fibrose,convencional,humano,QUANTEC 2010
+torax,tardio,menos fibrose do pulmão,flash,animal,Favaudon et al. 2014
+pelve,agudo,ardência ao urinar (cistite),convencional,humano,QUANTEC 2010
+pelve,agudo,diarreia (enterite),convencional,humano,QUANTEC 2010
+pelve,agudo,menos dano ao intestino,flash,animal,Levy et al. 2020
+todas,agudo,cansaço (fadiga),convencional,humano,prática clínica
