@@ -84,10 +84,6 @@ def test_dose_equivalente_flash_e_8_gy():
     assert abs(Flash.dose_equivalente(72, 5, 10) - 8.0) < 1e-9
 
 
-def test_fmf_minimo_do_cenario_base_e_1_25():
-    assert abs(Flash.fmf_minimo(100.8, 5, 8.0) - 1.25) < 0.01
-
-
 def test_flash_e_muito_mais_rapido():
     conv, flash = esquemas()
     assert conv.tempo_feixe_s() == 20

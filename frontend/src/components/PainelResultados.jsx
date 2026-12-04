@@ -26,7 +26,6 @@ export default function PainelResultados({ resultado, onRecomecar }) {
         <div className="destaque"><span>Volume do tumor</span><strong>{numero(geometria.volume_cm3)} cm³</strong></div>
         <div className="destaque"><span>Dose perdida na convencional</span><strong>{gy(convencional.dose_perdida)}</strong></div>
         <div className="destaque"><span>Dose extra para compensar</span><strong>{Number.isFinite(extra) ? gy(extra) : "nenhuma basta"}</strong></div>
-        <div className="destaque"><span>Fator FLASH mínimo para empatar</span><strong>{resultado.fmf_minimo.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}</strong></div>
       </div>
 
       <Explicacao resultado={resultado} />

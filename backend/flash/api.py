@@ -114,7 +114,6 @@ def analisar(pedido: PedidoAnalise):
     conv = Convencional(pedido.d_conv, n_conv, lq, cresc)
     d_flash = Flash.dose_equivalente(lq.bed(conv.d, conv.n), n_flash, p.alfa_beta)
     flash = Flash(d_flash, n_flash, lq, cresc, fmf=pedido.fmf)
-    bed_sadio_conv = ModeloLQ(0.1, 3).bed(fracao * conv.d, conv.n)
 
     return {
         "geometria": geometria,
@@ -125,7 +124,6 @@ def analisar(pedido: PedidoAnalise):
         "convencional": resumo(conv, tumor, tecido, fracao, 1.0, sangue_ml),
         "flash": resumo(flash, tumor, tecido, fracao, pedido.fmf, sangue_ml),
         "dose_extra_convencional": cresc.dose_extra_necessaria(conv.duracao_dias()),
-        "fmf_minimo": Flash.fmf_minimo(bed_sadio_conv, flash.n, fracao * flash.d),
         "fracao_dose_no_tumor": TecidoSadio.dose_profundidade(geometria["profundidade_cm"]),
         "graficos": {
             "tcp_ntcp": Relatorio.tcp_ntcp_por_dose(
