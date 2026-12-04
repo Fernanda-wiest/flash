@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { enviarTomografia, contornoPorLimiar } from "../api.js";
+import { enviarTomografia, marcarTumor } from "../api.js";
 
 export default function TelaUpload({ onPronto }) {
   const [modo, setModo] = useState("tomografia");
   const [arquivos, setArquivos] = useState([]);
-  const [huMin, setHuMin] = useState(20);
-  const [huMax, setHuMax] = useState(80);
   const [diametros, setDiametros] = useState([4, 4, 3.6]);
   const [profundidade, setProfundidade] = useState(5);
   const [carregando, setCarregando] = useState(false);
@@ -16,11 +14,11 @@ export default function TelaUpload({ onPronto }) {
     setErro("");
     try {
       const envio = await enviarTomografia(arquivos);
-      const contorno = await contornoPorLimiar(envio.id, huMin, huMax);
+      const contorno = await marcarTumor(envio.id);
       onPronto({
         fatias: contorno.fatias,
         profundidade_cm: contorno.profundidade_cm,
-        origem: `da tomografia (${envio.n_fatias} fatias)`,
+        origem: `da tomografia (${envio.n_fatias} fatias). O app achou o tumor sozinho, entre ${Math.round(contorno.hu_min)} e ${Math.round(contorno.hu_max)} HU`,
       });
     } catch (e) {
       setErro(e.message);
@@ -61,13 +59,12 @@ export default function TelaUpload({ onPronto }) {
             Arquivos DICOM (.dcm) de todas as fatias
             <input type="file" multiple accept=".dcm" onChange={(e) => setArquivos([...e.target.files])} />
           </label>
-          <div className="linha">
-            <label>HU mínimo<input type="number" value={huMin} onChange={(e) => setHuMin(Number(e.target.value))} /></label>
-            <label>HU máximo<input type="number" value={huMax} onChange={(e) => setHuMax(Number(e.target.value))} /></label>
-          </div>
-          <p className="dica">O tumor é marcado em cada fatia pelos pixels com valor (HU) dentro dessa faixa.</p>
+          <p className="dica">
+            O app acha o tumor sozinho: ele procura a região mais clara que os músculos e mais escura que o osso
+            (tumor realçado pelo contraste) e fica com o maior pedaço contínuo.
+          </p>
           <button className="principal" disabled={!arquivos.length || carregando} onClick={usarTomografia}>
-            {carregando ? "Calculando..." : `Usar ${arquivos.length} arquivos`}
+            {carregando ? "Procurando o tumor..." : `Usar ${arquivos.length} arquivos`}
           </button>
         </>
       ) : (
