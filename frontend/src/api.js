@@ -19,11 +19,11 @@ export function enviarTomografia(arquivos) {
   return pedir("/tomografia", { method: "POST", body: formulario });
 }
 
-export function contornoPorLimiar(id, huMin, huMax) {
+export function marcarTumor(id) {
   return pedir(`/tomografia/${id}/limiar`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ hu_min: huMin, hu_max: huMax }),
+    body: JSON.stringify({}),
   });
 }
 

@@ -1,4 +1,5 @@
 import GraficosComparativos from "./GraficosComparativos.jsx";
+import Explicacao from "./Explicacao.jsx";
 
 const numero = (x) => x.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pct = (x) => `${numero(x * 100)}%`;
@@ -27,6 +28,8 @@ export default function PainelResultados({ resultado, onRecomecar }) {
         <div className="destaque"><span>Dose extra para compensar</span><strong>{Number.isFinite(extra) ? gy(extra) : "nenhuma basta"}</strong></div>
         <div className="destaque"><span>Fator FLASH mínimo para empatar</span><strong>{resultado.fmf_minimo.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}</strong></div>
       </div>
+
+      <Explicacao resultado={resultado} />
 
       <div className="cartao">
         <h2>3. Comparação</h2>

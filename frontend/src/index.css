@@ -75,3 +75,17 @@ footer { margin-top: 32px; color: var(--texto-suave); font-size: 0.8rem; text-al
   .graficos { grid-template-columns: 1fr; }
   .etapas { flex-wrap: wrap; }
 }
+
+.explicacao p, .explicacao li { line-height: 1.6; }
+.explicacao ol { padding-left: 20px; margin: 0 0 12px; }
+.explicacao li { margin-bottom: 8px; }
+.explicacao small { color: var(--texto-suave); }
+.conclusao { border-left: 4px solid var(--borda); padding: 8px 12px; font-weight: 600; }
+.conclusao.sim { border-left-color: var(--flash); background: #eef5fd; }
+
+.explicacao p, .explicacao li { line-height: 1.6; }
+.explicacao ol { padding-left: 20px; margin: 0 0 12px; }
+.explicacao li { margin-bottom: 8px; }
+.explicacao small { color: var(--texto-suave); }
+.conclusao { border-left: 4px solid var(--borda); padding: 8px 12px; font-weight: 600; }
+.conclusao.sim { border-left-color: var(--flash); background: #eef5fd; }
