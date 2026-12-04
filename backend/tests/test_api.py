@@ -82,3 +82,12 @@ def test_marca_o_tumor_sozinho_sem_faixa_de_hu(tmp_path):
     r = cliente.post(f"/tomografia/{envio['id']}/limiar", json={}).json()
     assert 60 < r["hu_min"] < 150
     assert len(r["fatias"]) == 4
+
+
+def test_so_com_dados_basicos_o_app_escolhe_o_resto():
+    basico = {"idade": 60, "peso_kg": 70, "altura_cm": 170, "sexo": "F", "tipo_tumor": "pulmao"}
+    r = cliente.post("/analise", json={"paciente": basico, "diametros_cm": [3, 3, 3]}).json()
+    assert r["protocolo"]["orgao_vizinho"] == "pulmao"
+    assert r["convencional"]["sessoes"] == 30
+    assert r["flash"]["sessoes"] == 5
+    assert abs(r["volume_sangue_ml"] - 4248) < 5

@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from .geometria import GeometriaTumor
 from .imagem import Tomografia, ContornoTumor
-from .paciente import Paciente, ParametrosTumor
+from .paciente import Paciente, ParametrosTumor, Protocolo
 from .radiobiologia import ModeloLQ, Crescimento, Convencional, Flash
 from .efeitos import ControleTumor, TecidoSadio, DesgasteSistemico
 from .probabilidade import ntcp_do_esquema
@@ -32,10 +32,10 @@ class PedidoAnalise(BaseModel):
     fatias: list[Fatia] = []
     diametros_cm: list[float] | None = None
     profundidade_cm: float = 5.0
-    fracao_orgao: float = 0.5
+    fracao_orgao: float | None = None
     d_conv: float = 2.0
-    n_conv: int = 35
-    n_flash: int = 5
+    n_conv: int | None = None
+    n_flash: int | None = None
     fmf: float = 1.25
 
 
@@ -98,33 +98,42 @@ def contorno_por_limiar(identificador: str, pedido: PedidoLimiar):
 def analisar(pedido: PedidoAnalise):
     geometria = calcular_geometria(pedido)
     volume = geometria["volume_cm3"]
-    p = ParametrosTumor.do_csv(pedido.paciente.tipo_tumor)
+    paciente = pedido.paciente
+    p = ParametrosTumor.do_csv(paciente.tipo_tumor)
+    prot = Protocolo.do_csv(paciente.tipo_tumor)
+    orgao = paciente.orgao_vizinho or prot.orgao_vizinho
+    n_conv = pedido.n_conv or prot.n_conv
+    n_flash = pedido.n_flash or prot.n_flash
+    fracao = pedido.fracao_orgao if pedido.fracao_orgao is not None else prot.fracao_orgao
+    sangue_ml = paciente.volume_sangue_ml()
+
     lq, cresc = ModeloLQ(p.alfa, p.alfa_beta), Crescimento(p)
-    tecido = TecidoSadio.do_csv(pedido.paciente.orgao_vizinho)
+    tecido = TecidoSadio.do_csv(orgao)
     tumor = ControleTumor(volume, p.densidade_celulas)
 
-    conv = Convencional(pedido.d_conv, pedido.n_conv, lq, cresc)
-    d_flash = Flash.dose_equivalente(lq.bed(conv.d, conv.n), pedido.n_flash, p.alfa_beta)
-    flash = Flash(d_flash, pedido.n_flash, lq, cresc, fmf=pedido.fmf)
-    bed_sadio_conv = ModeloLQ(0.1, 3).bed(pedido.fracao_orgao * conv.d, conv.n)
+    conv = Convencional(pedido.d_conv, n_conv, lq, cresc)
+    d_flash = Flash.dose_equivalente(lq.bed(conv.d, conv.n), n_flash, p.alfa_beta)
+    flash = Flash(d_flash, n_flash, lq, cresc, fmf=pedido.fmf)
+    bed_sadio_conv = ModeloLQ(0.1, 3).bed(fracao * conv.d, conv.n)
 
     return {
         "geometria": geometria,
         "parametros": p,
-        "convencional": resumo(conv, tumor, tecido, pedido.fracao_orgao, 1.0),
-        "flash": resumo(flash, tumor, tecido, pedido.fracao_orgao, pedido.fmf),
+        "protocolo": {"orgao_vizinho": orgao, "n_conv": n_conv, "n_flash": n_flash,
+                      "fracao_orgao": fracao, "fmf": pedido.fmf, "fonte": prot.fonte},
+        "volume_sangue_ml": sangue_ml,
+        "convencional": resumo(conv, tumor, tecido, fracao, 1.0, sangue_ml),
+        "flash": resumo(flash, tumor, tecido, fracao, pedido.fmf, sangue_ml),
         "dose_extra_convencional": cresc.dose_extra_necessaria(conv.duracao_dias()),
-        "fmf_minimo": Flash.fmf_minimo(bed_sadio_conv, flash.n,
-                                       pedido.fracao_orgao * flash.d),
+        "fmf_minimo": Flash.fmf_minimo(bed_sadio_conv, flash.n, fracao * flash.d),
         "fracao_dose_no_tumor": TecidoSadio.dose_profundidade(geometria["profundidade_cm"]),
         "graficos": {
             "tcp_ntcp": Relatorio.tcp_ntcp_por_dose(
-                p, volume, pedido.paciente.orgao_vizinho, pedido.fracao_orgao,
-                pedido.fmf, pedido.n_flash),
+                p, volume, orgao, fracao, pedido.fmf, n_flash),
             "celulas_conv": Relatorio.celulas_por_dia(p, volume, conv),
             "celulas_flash": Relatorio.celulas_por_dia(p, volume, flash),
         },
-        "efeitos_colaterais": Relatorio.efeitos_colaterais(pedido.paciente.tipo_tumor),
+        "efeitos_colaterais": Relatorio.efeitos_colaterais(paciente.tipo_tumor),
         "aviso": Relatorio.AVISO,
     }
 
@@ -149,7 +158,7 @@ def calcular_geometria(pedido: PedidoAnalise) -> dict:
     return resultado
 
 
-def resumo(esquema, tumor, tecido, fracao_orgao, fmf) -> dict:
+def resumo(esquema, tumor, tecido, fracao_orgao, fmf, sangue_ml) -> dict:
     return {
         "dose_por_sessao": esquema.d,
         "sessoes": esquema.n,
@@ -161,5 +170,5 @@ def resumo(esquema, tumor, tecido, fracao_orgao, fmf) -> dict:
         "tcp": tumor.tcp(esquema),
         "ntcp": ntcp_do_esquema(tecido, esquema, fracao_orgao, fmf),
         "sangue_irradiado": DesgasteSistemico.fracao_sangue(
-            1000 / 60, esquema.tempo_feixe_s(), esquema.n),
+            1000 / 60, esquema.tempo_feixe_s(), esquema.n, sangue_ml),
     }
