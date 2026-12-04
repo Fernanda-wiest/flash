@@ -63,3 +63,22 @@ def test_envia_dicom_e_marca_por_limiar(tmp_path):
                      json={"hu_min": 30, "hu_max": 100}).json()
     assert len(r["fatias"]) == 6
     assert abs(r["profundidade_cm"] - 1.7) < 0.1
+
+
+def test_marca_o_tumor_sozinho_sem_faixa_de_hu(tmp_path):
+    rng = np.random.default_rng(1)
+    y, x = np.mgrid[0:30, 0:30]
+    arquivos = []
+    for k in range(6):
+        fatia = np.full((30, 30), -1000.0)
+        corpo = (x - 15)**2 + (y - 15)**2 <= 13**2
+        fatia[corpo] = 40 + rng.normal(0, 8, corpo.sum())
+        if 1 <= k <= 4:
+            fatia[(x - 12)**2 + (y - 15)**2 <= 5**2] = 150
+        caminho = tmp_path / f"{k}.dcm"
+        salvar_fatia(caminho, np.round(fatia), z_mm=2.0 * k)
+        arquivos.append(("arquivos", (caminho.name, caminho.read_bytes())))
+    envio = cliente.post("/tomografia", files=arquivos).json()
+    r = cliente.post(f"/tomografia/{envio['id']}/limiar", json={}).json()
+    assert 60 < r["hu_min"] < 150
+    assert len(r["fatias"]) == 4

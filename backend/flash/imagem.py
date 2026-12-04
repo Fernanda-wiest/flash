@@ -1,6 +1,7 @@
 """Tomografia: lê o exame DICOM enviado e marca o contorno do tumor."""
 import numpy as np
 import pydicom
+from scipy import ndimage
 from scipy.spatial import ConvexHull, QhullError
 
 
@@ -44,6 +45,8 @@ class Tomografia:
 
 
 class ContornoTumor:
+    HU_OSSO = 300.0
+
     def __init__(self, tomografia: Tomografia):
         self.tomo = tomografia
         self.contornos: dict[int, np.ndarray] = {}
@@ -52,9 +55,34 @@ class ContornoTumor:
         self.contornos[k] = np.asarray(pontos_cm, dtype=float)
 
     def marcar_por_limiar(self, hu_min: float, hu_max: float) -> None:
+        v = self.tomo.voxels
+        self._marcar_mascara((v >= hu_min) & (v <= hu_max))
+
+    def faixa_automatica(self) -> tuple[float, float]:
+        v = self.tomo.voxels
+        moles = v[(v > -100) & (v < 200)]
+        contagem, bordas = np.histogram(moles, bins=np.arange(-100, 205, 5))
+        pico = bordas[np.argmax(contagem)] + 2.5
+        perto = moles[np.abs(moles - pico) < 50]
+        sigma = float(np.std(perto))
+        hu_min = pico + max(50.0, 5 * sigma)
+        return float(hu_min), self.HU_OSSO
+
+    def marcar_automatico(self) -> tuple[float, float]:
+        hu_min, hu_max = self.faixa_automatica()
+        v = self.tomo.voxels
+        mascara = (v >= hu_min) & (v <= hu_max)
+        rotulos, n = ndimage.label(mascara)
+        if n == 0:
+            return hu_min, hu_max
+        tamanhos = ndimage.sum(mascara, rotulos, index=range(1, n + 1))
+        maior = int(np.argmax(tamanhos)) + 1
+        self._marcar_mascara(rotulos == maior)
+        return hu_min, hu_max
+
+    def _marcar_mascara(self, mascara: np.ndarray) -> None:
         for k in range(self.tomo.n_fatias):
-            linhas, colunas = np.nonzero(
-                (self.tomo.fatia(k) >= hu_min) & (self.tomo.fatia(k) <= hu_max))
+            linhas, colunas = np.nonzero(mascara[k])
             if len(linhas) < 3:
                 continue
             pontos = np.column_stack([colunas * self.tomo.dx, linhas * self.tomo.dy])
