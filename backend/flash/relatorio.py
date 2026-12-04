@@ -36,6 +36,7 @@ class Relatorio:
             flash = Flash(d_flash, n_flash, lq, cresc, fmf=fmf)
             pontos.append({
                 "dose": dose_total,
+                "dose_flash": round(flash.dose_total(), 1),
                 "tcp_conv": tumor.tcp(conv),
                 "tcp_flash": tumor.tcp(flash),
                 "ntcp_conv": ntcp_do_esquema(tecido, conv, fracao_orgao),
@@ -49,13 +50,13 @@ class Relatorio:
         cresce_por_dia = p.alfa * p.d_prolif * (1 + 2 / p.alfa_beta) / math.log(10)
         mata_por_sessao = esquema.lq.efeito(esquema.d, 1) / math.log(10)
         dias_de_sessao = Relatorio.dias_das_sessoes(esquema)
-        serie = []
+        serie = [{"dia": 0, "log10_celulas": log_celulas}]
         for dia in range(0, int(esquema.duracao_dias()) + 1):
             if dia > p.tk_dias:
                 log_celulas += cresce_por_dia
             if dia in dias_de_sessao:
                 log_celulas -= mata_por_sessao
-            serie.append({"dia": dia, "log10_celulas": log_celulas})
+            serie.append({"dia": dia + 1, "log10_celulas": log_celulas})
         return serie
 
     @staticmethod
