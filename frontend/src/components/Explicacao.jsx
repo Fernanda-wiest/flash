@@ -60,10 +60,6 @@ export default function Explicacao({ resultado }) {
           ? "Neste paciente, os números apoiam a hipótese: o FLASH controla o tumor pelo menos tão bem quanto a convencional, com menos dose total e menos dano ao órgão vizinho."
           : "Neste paciente, a vantagem do FLASH não aparece em tudo. Compare as linhas da tabela para ver onde ela some."}
       </p>
-      <p className="dica">
-        O fator FLASH vem de estudos em animais: em humanos ele ainda não foi medido. Por isso tudo aqui é
-        estimativa dos alunos a partir dos estudos disponíveis.
-      </p>
     </div>
   );
 }
