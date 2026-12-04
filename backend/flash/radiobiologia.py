@@ -94,9 +94,3 @@ class Flash(Esquema):
     @staticmethod
     def dose_equivalente(bed_alvo: float, n: int, alfa_beta: float) -> float:
         return alfa_beta / 2 * (-1 + math.sqrt(1 + 4 * bed_alvo / (n * alfa_beta)))
-
-    @staticmethod
-    def fmf_minimo(bed_sadio_conv: float, n: int, d: float,
-                   alfa_beta_sadio: float = 3.0) -> float:
-        d_estrela = Flash.dose_equivalente(bed_sadio_conv, n, alfa_beta_sadio)
-        return d / d_estrela

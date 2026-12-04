@@ -53,9 +53,6 @@ export default function Explicacao({ resultado }) {
         <li>
           <strong>Tecido sadio.</strong> A chance de {orgao.complicacao} vai de {pct(conv.ntcp)} na
           convencional para {pct(flash.ntcp)} no FLASH, usando o fator FLASH de {num(protocolo.fmf, 2)}.
-          {resultado.fmf_minimo <= 1
-            ? " Mesmo sem o efeito FLASH (fator 1), ele não machucaria mais que a convencional, porque a dose total é menor."
-            : ` Para o FLASH não machucar mais que a convencional, basta um fator de ${num(resultado.fmf_minimo, 2)}.`}
         </li>
       </ol>
       <p className={apoia ? "conclusao sim" : "conclusao"}>
