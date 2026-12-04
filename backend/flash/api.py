@@ -40,8 +40,8 @@ class PedidoAnalise(BaseModel):
 
 
 class PedidoLimiar(BaseModel):
-    hu_min: float
-    hu_max: float
+    hu_min: float | None = None
+    hu_max: float | None = None
     direcao: list[float] = [0, 1, 0]
 
 
@@ -79,7 +79,11 @@ def contorno_por_limiar(identificador: str, pedido: PedidoLimiar):
     if tomo is None:
         raise HTTPException(404, "Tomografia não encontrada")
     contorno = ContornoTumor(tomo)
-    contorno.marcar_por_limiar(pedido.hu_min, pedido.hu_max)
+    if pedido.hu_min is None or pedido.hu_max is None:
+        hu_min, hu_max = contorno.marcar_automatico()
+    else:
+        hu_min, hu_max = pedido.hu_min, pedido.hu_max
+        contorno.marcar_por_limiar(hu_min, hu_max)
     z, contornos = contorno.fatias()
     if not contornos:
         raise HTTPException(422, "Nenhum pixel nessa faixa de HU")
@@ -87,7 +91,7 @@ def contorno_por_limiar(identificador: str, pedido: PedidoLimiar):
     profundidade = GeometriaTumor.profundidade(
         centro, pedido.direcao, tomo.hu_xyz(), tomo.espacamento_xyz())
     return {"fatias": [{"z": zk, "pontos": c.tolist()} for zk, c in zip(z, contornos)],
-            "profundidade_cm": profundidade}
+            "profundidade_cm": profundidade, "hu_min": hu_min, "hu_max": hu_max}
 
 
 @app.post("/analise")

@@ -72,3 +72,35 @@ def test_le_dicom_em_ordem_e_converte_para_hu(tmp_path):
     assert tomo.fatia(0)[0, 0] == -1000
     assert tomo.fatia(1)[0, 0] == 100
     assert (tomo.dx, tomo.dz) == (0.2, 0.5)
+
+
+def pescoco_simulado():
+    rng = np.random.default_rng(0)
+    passo = 0.2
+    eixo = np.arange(40) * passo
+    z, y, x = np.meshgrid(eixo, eixo, eixo, indexing="ij")
+    voxels = np.full(x.shape, -1000.0)
+    corpo = (x - 4)**2 + (y - 4)**2 <= 3.6**2
+    voxels[corpo] = 40 + rng.normal(0, 8, corpo.sum())
+    voxels[corpo & ((x - 4)**2 + (y - 6)**2 <= 0.5**2)] = 700
+    tumor = (x - 3.5)**2 + (y - 3.5)**2 + (z - 4)**2 <= 1.6**2
+    voxels[tumor] = 150
+    voxels[2, 30, 30] = 150
+    return Tomografia(voxels, passo, passo, passo)
+
+
+def test_faixa_automatica_fica_entre_o_musculo_e_o_osso():
+    hu_min, hu_max = ContornoTumor(pescoco_simulado()).faixa_automatica()
+    assert 60 < hu_min < 150
+    assert hu_max == 300
+
+
+def test_marcar_automatico_acha_o_volume_do_tumor():
+    contorno = ContornoTumor(pescoco_simulado())
+    contorno.marcar_automatico()
+    z, contornos = contorno.fatias()
+    areas = [GeometriaTumor.area_green(c) for c in contornos]
+    volume = GeometriaTumor.volume_simpson(z, areas)
+    esperado = 4 / 3 * np.pi * 1.6**3
+    assert abs(volume - esperado) / esperado < 0.15
+    assert 2 not in contorno.contornos
