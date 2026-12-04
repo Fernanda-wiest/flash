@@ -13,9 +13,41 @@ class Paciente:
     altura_cm: float
     sexo: str
     tipo_tumor: str
-    orgao_vizinho: str
+    orgao_vizinho: str | None = None
     quimio_junto: bool = False
     radioterapia_previa: bool = False
+
+    def volume_sangue_ml(self) -> float:
+        h = self.altura_cm / 100
+        if self.sexo == "M":
+            litros = 0.3669 * h**3 + 0.03219 * self.peso_kg + 0.6041
+        else:
+            litros = 0.3561 * h**3 + 0.03308 * self.peso_kg + 0.1833
+        return litros * 1000
+
+
+@dataclass
+class Protocolo:
+    orgao_vizinho: str
+    n_conv: int
+    n_flash: int
+    fracao_orgao: float
+    fonte: str
+
+    @classmethod
+    def do_csv(cls, tipo_tumor: str, caminho=None) -> "Protocolo":
+        caminho = caminho or PASTA_DADOS / "protocolos.csv"
+        with open(caminho, encoding="utf-8") as arquivo:
+            for linha in csv.DictReader(arquivo):
+                if linha["tipo_tumor"] == tipo_tumor:
+                    return cls(
+                        orgao_vizinho=linha["orgao_vizinho"],
+                        n_conv=int(linha["n_conv"]),
+                        n_flash=int(linha["n_flash"]),
+                        fracao_orgao=float(linha["fracao_orgao"]),
+                        fonte=linha["fonte"],
+                    )
+        raise ValueError(f"Sem protocolo para o tumor: {tipo_tumor}")
 
 
 @dataclass
