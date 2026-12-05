@@ -60,7 +60,7 @@ export default function TelaUpload({ onPronto }) {
             <input type="file" multiple accept=".dcm" onChange={(e) => setArquivos([...e.target.files])} />
           </label>
           <p className="dica">
-            O app acha o tumor sozinho: ele procura a região mais clara que os músculos e mais escura que o osso
+            O app calcula o tumor através da análise das imagens e com fórmulas matemáticas: ele procura a região mais clara que os músculos e mais escura que o osso
             (tumor realçado pelo contraste) e fica com o maior pedaço contínuo.
           </p>
           <button className="principal" disabled={!arquivos.length || carregando} onClick={usarTomografia}>

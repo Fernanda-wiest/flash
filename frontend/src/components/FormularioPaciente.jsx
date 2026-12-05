@@ -59,11 +59,6 @@ export default function FormularioPaciente({ exame, onVoltar, onResultado }) {
         </label>
       </div>
 
-      <p className="dica">
-        O resto o app escolhe sozinho pelo tipo de tumor: o órgão vizinho a proteger, o número de sessões
-        de cada tratamento e a dose do FLASH. O peso, a altura e o sexo dão o volume de sangue do paciente.
-      </p>
-
       {erro && <p className="erro">{erro}</p>}
       <div className="botoes">
         <button type="button" onClick={onVoltar}>Voltar</button>
