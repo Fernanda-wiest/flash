@@ -1,4 +1,5 @@
 """API: liga os cálculos à interface React."""
+import os
 import tempfile
 import uuid
 from pathlib import Path
@@ -16,7 +17,8 @@ from .probabilidade import ntcp_do_esquema
 from .relatorio import Relatorio
 
 app = FastAPI(title="Protótipo FLASH vs convencional")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
+ORIGENS = os.getenv("ORIGENS_PERMITIDAS", "http://localhost:5173").split(",")
+app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in ORIGENS],
                    allow_methods=["*"], allow_headers=["*"])
 
 TOMOGRAFIAS: dict[str, Tomografia] = {}
