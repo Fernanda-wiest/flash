@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: flash-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn flash.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /saude
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10
+      - key: ORIGENS_PERMITIDAS
+        sync: false

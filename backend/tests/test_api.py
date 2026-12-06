@@ -91,3 +91,8 @@ def test_so_com_dados_basicos_o_app_escolhe_o_resto():
     assert r["convencional"]["sessoes"] == 30
     assert r["flash"]["sessoes"] == 5
     assert abs(r["volume_sangue_ml"] - 4248) < 5
+
+
+def test_cors_libera_o_front_local():
+    resposta = cliente.get("/saude", headers={"Origin": "http://localhost:5173"})
+    assert resposta.headers["access-control-allow-origin"] == "http://localhost:5173"
